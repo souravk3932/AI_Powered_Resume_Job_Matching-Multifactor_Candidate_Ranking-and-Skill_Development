@@ -2,7 +2,9 @@ import { useCallback, useEffect, useState } from "react";
 import AppHeader from "../components/AppHeader";
 import { ErrorNote } from "../components/Field";
 import MatchResult from "../components/MatchResult";
+import MultiCompare from "../components/MultiCompare";
 import { api } from "../lib/api";
+import { jdReady, prepareDocument, resumeReady } from "../lib/prepare";
 
 const selectCls = "w-full rounded-lg border border-line bg-white px-3.5 py-2.5 hover:border-slate/40 focus:border-ink";
 
@@ -19,6 +21,7 @@ export default function Analyses() {
   const [progress, setProgress] = useState("");   // what the Compare button is doing right now
   const [rescoring, setRescoring] = useState(false);
   const [rescoreError, setRescoreError] = useState("");
+  const [mode, setMode] = useState("single");     // "single" or "multi"
 
   const load = useCallback(async () => {
     try {
@@ -49,20 +52,7 @@ export default function Analyses() {
     }
   }
 
-  // Get one document ready for comparing: read its text if that has not happened, then let the AI analyse it.
-  // Each step says what it is doing, and a failure stops with the real reason.
-  async function prepare(base, label, textDone, profileDone) {
-    if (!textDone) {
-      setProgress(`Reading the text of ${label}…`);
-      const read = (await api(`${base}/extract`, { method: "POST" })).extraction;
-      if (read.status !== "done") throw new Error(read.error || `Could not read the text of ${label}.`);
-    }
-    if (!profileDone) {
-      setProgress(`The AI is reading ${label} (about 10 seconds)…`);
-      const analysed = (await api(`${base}/profile`, { method: "POST" })).profile;
-      if (analysed.status !== "done") throw new Error(analysed.error || `The AI could not read ${label}.`);
-    }
-  }
+  const prepare = (base, label, textDone, profileDone) => prepareDocument(base, label, textDone, profileDone, setProgress);
 
   async function compare(e) {
     e.preventDefault();
@@ -98,19 +88,24 @@ export default function Analyses() {
     }
   }
 
-  const resumeReady = (r) => r.currentVersion?.profile?.status === "done";
-  const jdReady = (j) => j.profile?.status === "done";
   const noData = resumes.length === 0 || jds.length === 0;
 
   return (
     <div className="min-h-screen">
       <AppHeader />
       <main className="mx-auto max-w-5xl px-6 py-10">
-        <h1 className="font-display text-3xl font-bold sm:text-4xl">Compare a resume with a job</h1>
+        <h1 className="font-display text-3xl font-bold sm:text-4xl">Compare with a job</h1>
         <p className="mt-1 max-w-xl text-slate">
-          Pick one resume and one job description. Every comparison is saved, so you can look back later.
+          Pick one resume, or several, and one job description. Every comparison is saved, so you can look back later.
         </p>
+        <div className="mt-5 inline-flex rounded-lg border border-line bg-white p-1 text-sm font-semibold" role="tablist">
+          {[["single", "One resume"], ["multi", "Multiple resumes"]].map(([id, label]) => (
+            <button key={id} role="tab" aria-selected={mode === id} onClick={() => setMode(id)}
+              className={`rounded-md px-4 py-1.5 ${mode === id ? "bg-ink text-white" : "text-slate hover:text-ink"}`}>{label}</button>
+          ))}
+        </div>
 
+        {mode === "multi" ? <MultiCompare resumes={resumes} jds={jds} onChanged={load} /> : (
         <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_1.6fr]">
           <div className="space-y-6">
             <form onSubmit={compare} className="space-y-4 rounded-2xl border border-line bg-white p-6">
@@ -173,6 +168,7 @@ export default function Analyses() {
             )}
           </section>
         </div>
+        )}
       </main>
     </div>
   );

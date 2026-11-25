@@ -95,4 +95,14 @@ function scoreRoles() {
   return call("/internal/score/roles", {});
 }
 
-module.exports = { extractPdf, analyzeText, extractProfile, matchSkills, scoreEvaluate, scoreRoles, AiServiceError };
+// Rank several already-scored resumes and explain it. entries = [{ id, label, result }].
+// The explanation may use the LLM, so allow 60 seconds.
+function compareResumes(entries, explain = true) {
+  return call(
+    "/internal/compare/evaluate",
+    { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ entries, explain }) },
+    60000
+  );
+}
+
+module.exports = { extractPdf, analyzeText, extractProfile, matchSkills, scoreEvaluate, scoreRoles, compareResumes, AiServiceError };
