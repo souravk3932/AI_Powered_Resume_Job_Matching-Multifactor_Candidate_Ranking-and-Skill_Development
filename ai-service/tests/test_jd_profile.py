@@ -232,3 +232,58 @@ def test_completeness_rescues_a_skill_the_ai_listed_with_a_quote_that_did_not_ve
     assert len(python_items) == 1 and python_items[0]["status"] == "supported" and python_items[0].get("origin") == "rule"   # replaced, not duplicated
     assert sum(1 for i in p["required_skills"] if i["name"] == "Docker") == 1                                              # a verified item is left alone
     assert added > 0
+
+
+# ---------- sentences the AI listed as one "skill" ----------
+def _skill(name, quote=None, status="supported"):
+    return {"name": name, "quote": quote or name, "status": status, "note": ""}
+
+
+def test_a_sentence_listed_as_one_skill_is_split_into_the_skills_it_names():
+    from app.extraction.jd_profile import split_compound_skills
+    p = empty_profile()
+    p["required_skills"] = [_skill("Experience with Django or Flask and REST APIs", "- Experience with Django or Flask and REST APIs")]
+    replaced = split_compound_skills(p)
+    assert replaced == ["Experience with Django or Flask and REST APIs"]
+    assert names(p, "required_skills") == ["Django", "Flask", "REST APIs"]
+    for item in p["required_skills"]:
+        assert item["status"] == "supported" and item["quote"] == "- Experience with Django or Flask and REST APIs"
+        assert item["origin"] == "rule" and "Split from the sentence" in item["note"]
+
+
+def test_split_keeps_unverified_status_and_does_not_repeat_listed_skills():
+    from app.extraction.jd_profile import split_compound_skills
+    p = empty_profile()
+    p["required_skills"] = [_skill("Python"), _skill("Python and Django skills", status="needs_review")]
+    p["preferred_skills"] = [_skill("Docker")]
+    p["preferred_skills"].append(_skill("Docker or Kubernetes"))
+    split_compound_skills(p)
+    assert names(p, "required_skills") == ["Django", "Python"]
+    assert [i["status"] for i in p["required_skills"] if i["name"] == "Django"] == ["needs_review"]
+    assert names(p, "preferred_skills") == ["Docker", "Kubernetes"]   # Docker only once
+
+
+def test_split_leaves_real_skills_and_unknown_phrases_alone():
+    from app.extraction.jd_profile import split_compound_skills
+    p = empty_profile()
+    p["required_skills"] = [_skill("JavaScript"), _skill("JS"), _skill("Experience with Cobol mainframes")]
+    assert split_compound_skills(p) == []
+    assert names(p, "required_skills") == ["Experience with Cobol mainframes", "JS", "JavaScript"]
+
+
+def test_a_sentence_saying_not_required_is_dropped_not_split():
+    from app.extraction.jd_profile import split_compound_skills
+    p = empty_profile()
+    p["required_skills"] = [_skill("Knowledge of GraphQL or Kafka is not required")]
+    split_compound_skills(p)
+    assert p["required_skills"] == []
+
+
+def test_extract_splits_sentence_skills_and_reports_it(fake_llm, no_rule):
+    text = "Backend Developer\nRequirements\n- Experience with Django or Flask and REST APIs\n"
+    fake_llm.answer = answer(required_skills=[{"name": "Experience with Django or Flask and REST APIs",
+                                               "quote": "Experience with Django or Flask and REST APIs"}])
+    out = jd_mod.extract_jd_profile(text)
+    assert sorted(i["name"] for i in out["profile"]["required_skills"]) == ["Django", "Flask", "REST APIs"]
+    assert out["split_sentences"] == ["Experience with Django or Flask and REST APIs"]
+    assert any("split into the individual skills" in w for w in out["warnings"])

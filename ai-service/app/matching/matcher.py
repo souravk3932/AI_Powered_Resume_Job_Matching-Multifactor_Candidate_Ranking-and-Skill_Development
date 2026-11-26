@@ -113,6 +113,14 @@ def match_skills(resume: dict, jd: dict, embed_fn: Callable | None = None, catal
     cand = _Candidate(resume, catalog)
     warnings: list[str] = []
 
+    # Job readings stored before the sentence-splitting fix may still list a whole sentence as one skill.
+    # Split a COPY here, so those older readings also compare correctly (the stored reading is never changed).
+    from app.extraction.jd_profile import split_compound_skills
+    jd = {**jd, **{c: [dict(i) for i in jd.get(c) or []] for c in ("required_skills", "preferred_skills", "soft_skills")}}
+    split = split_compound_skills(jd, catalog)
+    if split:
+        warnings.append(f"{len(split)} requirement(s) written as whole sentences were split into the individual skills they name.")
+
     # --- the requirements (only verified ones; unverified ones are reported, not used) ---
     reqs: list[dict] = []
     seen: set[str] = set()

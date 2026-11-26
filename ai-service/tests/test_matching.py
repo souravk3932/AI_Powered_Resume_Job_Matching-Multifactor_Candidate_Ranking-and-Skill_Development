@@ -222,3 +222,15 @@ def test_real_model_separates_related_from_unrelated():
     related, unrelated = float(vecs[0] @ vecs[1]), float(vecs[0] @ vecs[2])
     assert vecs.shape == (3, 384) and related > 0.4 and unrelated < 0.2 and related > unrelated + 0.3
     assert abs(float(np.linalg.norm(vecs[0])) - 1.0) < 1e-4    # unit length, so a dot product is the cosine
+
+
+def test_a_sentence_listed_as_one_skill_is_compared_as_the_skills_it_names():
+    sentence = "Experience with Django or Flask and REST APIs"
+    j = jd(required_skills=[skill(sentence)])
+    out = match_skills(resume(technical_skills=[skill("Django")]), j, embed_fn=no_embed)
+    r = by_name(out)
+    assert sentence not in r
+    assert r["Django"]["status"] == "matched" and r["Flask"]["status"] == "partial" and r["REST APIs"]["status"] == "missing"
+    assert out["summary"]["required"]["total"] == 3
+    assert any("split into the individual skills" in w for w in out["warnings"])
+    assert j["required_skills"][0]["name"] == sentence   # the stored reading is not changed

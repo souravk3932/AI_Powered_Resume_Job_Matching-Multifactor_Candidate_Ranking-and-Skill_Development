@@ -89,6 +89,37 @@ SYSTEM_PROMPT = """You extract requirements from ONE job description into JSON. 
 _NEGATION = re.compile(r"\bnot\s+(?:required|needed|necessary|expected|mandatory)\b|\bno\s+(?:need|experience)\b|\bwithout\b|\boptional\b", re.I)
 
 
+def split_compound_skills(profile: dict, catalog=None) -> list[str]:
+    """The AI sometimes lists a whole sentence as ONE skill ("Experience with Django or Flask and REST APIs").
+    Left alone, that sentence reaches the skill match and the score as a requirement nobody can meet.
+    Code replaces it with the individual known skills it names, each keeping the same quote and status
+    (the quote really does contain them), unless a skill is already listed on its own.
+    A sentence that says something is NOT needed is dropped. A name that mentions no known skill is left alone.
+    Returns the sentences that were replaced."""
+    catalog = catalog or get_catalog()
+    lists = ("required_skills", "preferred_skills")
+    listed = {catalog.lookup(i["name"]) or normalise(i["name"]) for c in ("required_skills", "preferred_skills", "soft_skills") for i in profile[c]}
+    replaced: list[str] = []
+    for c in lists:
+        out = []
+        for item in profile[c]:
+            inside = sorted(catalog.find_in_text(item["name"])) if catalog.lookup(item["name"]) is None else []
+            if not inside:
+                out.append(item)
+                continue
+            replaced.append(item["name"])
+            if _NEGATION.search(item["name"]) or _NEGATION.search(item.get("quote", "")):
+                continue  # "... is not required" must never become a requirement
+            for skill_id in inside:
+                if skill_id in listed:
+                    continue
+                listed.add(skill_id)
+                out.append({**item, "name": catalog.name_of(skill_id), "origin": "rule",
+                            "note": f"Split from the sentence \"{item['name'][:80]}\" that the AI listed as one skill."})
+        profile[c][:] = out
+    return replaced
+
+
 def completeness_check(text: str, profile: dict, catalog=None) -> int:
     """Safety net for the AI's recall. Read the job description's own Requirements / Nice-to-have /
     Responsibilities sections and add known skills the AI did not list. Each added item quotes the real line
@@ -143,6 +174,10 @@ def extract_jd_profile(text: str) -> dict:
     profile = hidden.restore(profile)
     warnings += verify_warnings
 
+    split = split_compound_skills(profile)
+    if split:
+        warnings.append(f"{len(split)} requirement(s) that were whole sentences were split into the individual skills they name.")
+
     # The AI sometimes skips a whole list (seen on real job descriptions), so code re-reads the text too
     added = completeness_check(text, profile)
 
@@ -154,6 +189,7 @@ def extract_jd_profile(text: str) -> dict:
         "profile": {"job_title": job_title, **profile},
         "counts": {c: len(profile[c]) for c in JD_CATEGORIES},
         "added_by_rule": added,
+        "split_sentences": split,
         "needs_review": sum(1 for c in JD_CATEGORIES for i in profile[c] if i["status"] != "supported"),
         "redactions": hidden.counts,
         "warnings": warnings,
