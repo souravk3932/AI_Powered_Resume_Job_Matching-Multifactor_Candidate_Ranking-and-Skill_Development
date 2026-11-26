@@ -26,13 +26,14 @@ NOT_USED = ["name", "contact details", "age, gender, religion or nationality", "
 
 
 def evaluate(resume: dict, jd: dict, match: dict, role_id: str | None = None, job_title: str = "",
-             today: date | None = None) -> dict:
+             today: date | None = None, proficiencies: dict | None = None) -> dict:
     roles = load_roles()
     if role_id is not None and role_id not in roles["roles"]:
         raise ValueError(f"unknown role profile: {role_id}")
     chosen = role_id or detect_role(job_title)
     role = roles["roles"][chosen]
-    ctx = Context(resume=resume, jd=jd, match=match, role_keywords=role["keywords"], today=today or date.today())
+    ctx = Context(resume=resume, jd=jd, match=match, role_keywords=role["keywords"], today=today or date.today(),
+                  proficiencies=proficiencies or {})
 
     factors = []
     for spec in roles["factors"]:

@@ -1,3 +1,4 @@
+import AssessmentPanel from "./AssessmentPanel";
 import GapsPanel from "./GapsPanel";
 
 // Shows ONE analysis: how a resume's skills line up with a job description's requirements.
@@ -63,7 +64,7 @@ export default function MatchResult({ analysis, roles = [], onRescore, rescoring
   const unverified = [...(notUsed.resume_items_needing_review || []), ...(notUsed.job_items_needing_review || [])];
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <div>
         <h3 className="font-display text-xl font-bold">
           {analysis.resumeName} <span className="font-normal text-slate">(version {analysis.versionNo})</span> vs {analysis.jobTitle}
@@ -73,8 +74,9 @@ export default function MatchResult({ analysis, roles = [], onRescore, rescoring
         </p>
       </div>
 
-      <ScorePanel analysis={analysis} roles={roles} onRescore={onRescore} busy={rescoring} error={rescoreError} />
-
+      <div className="grid items-start gap-6 xl:grid-cols-2">
+  <ScorePanel analysis={analysis} roles={roles} onRescore={onRescore} busy={rescoring} error={rescoreError} />
+        <div className="space-y-5">
       <h3 className="font-display text-lg font-bold">Skill match</h3>
       <div className="grid gap-2 sm:grid-cols-3">
         {GROUPS.map(([key, label]) => {
@@ -111,7 +113,14 @@ export default function MatchResult({ analysis, roles = [], onRescore, rescoring
       })}
       {skills.length === 0 && <p className="text-slate">The job description had no verified skill requirements to compare.</p>}
 
+        </div>
+      </div>
+
+      <div className="grid items-start gap-6 xl:grid-cols-2">
       <GapsPanel key={analysis.id} analysisId={analysis.id} />
+      <AssessmentPanel key={`t${analysis.id}`} analysisId={analysis.id} skills={skills.filter((s) => s.importance !== "soft").map((s) => s.requirement)} />
+
+      </div>
 
       <p className="text-xs text-slate">
         Engine {analysis.engineVersion}{analysis.embeddingModel ? ` · meaning model ${analysis.embeddingModel}` : ""}.

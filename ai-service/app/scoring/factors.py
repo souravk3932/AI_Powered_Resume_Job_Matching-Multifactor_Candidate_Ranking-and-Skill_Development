@@ -30,6 +30,8 @@ class Context:
     match: dict             # the Phase 6 skill match result
     role_keywords: list[str] = field(default_factory=list)
     today: date = field(default_factory=date.today)
+    # Verified skill assessments the student has taken: skill name -> {"level", "score"}. Empty until a test is taken.
+    proficiencies: dict = field(default_factory=dict)
 
 
 def supported(items) -> list[dict]:
@@ -480,10 +482,42 @@ def funding(ctx: Context) -> dict:
 
 
 # ---------------------------------------------------------------------------
-# 10. verified assessment  (arrives with Phase 10)
+# 10. verified assessment  (a short test the student took in this tool)
 # ---------------------------------------------------------------------------
+ASSESSMENT_CAP = 90   # a short test is limited evidence, so it never earns full marks on its own
+
+
 def assessment(ctx: Context) -> dict:
-    return _result("assessment", "not_available", notes=["No skill assessment has been taken yet. Taking one later can add verified evidence here."])
+    """Credit for the job's skills the student has actually been TESTED on. Only a test result counts here:
+    finishing a course or a roadmap never does. The credit is the test score (capped), weighted by how much the
+    job needs the skill (required 1.0, preferred 0.4). Skills never tested are simply not part of this factor."""
+    if not ctx.proficiencies:
+        return _result("assessment", "not_available", notes=["No skill assessment has been taken yet. Taking one can add verified evidence here."])
+    tested = {}
+    for key, p in ctx.proficiencies.items():
+        tested[CAT.lookup(key) or normalise(key)] = p
+    items, points, weights, used = [], [], [], []
+    for importance, weight in (("required_skills", 1.0), ("preferred_skills", 0.4)):
+        for item in supported(ctx.jd.get(importance)):
+            sid = CAT.lookup(item["name"]) or normalise(item["name"])
+            if sid not in tested or f"assessment:{sid}" in used:
+                continue
+            p = tested[sid]
+            credit = min(float(p["score"]), ASSESSMENT_CAP)
+            points.append(credit)
+            weights.append(weight)
+            used.append(f"assessment:{sid}")
+            items.append({"label": item["name"], "points": round(credit),
+                          "detail": f"tested: {p['level']} (test score {float(p['score']):.0f}, counted up to {ASSESSMENT_CAP}); the job needs it as {'required' if weight == 1.0 else 'preferred'}"})
+    if not points:
+        return _result("assessment", "not_available",
+                       notes=["You have taken assessments, but none of them is for a skill this job asks for."])
+    score = sum(p * w for p, w in zip(points, weights)) / sum(weights)
+    return _result("assessment", "evaluated", score,
+                   [f"Only skills you were tested on count here: {len(points)} of this job's skills.",
+                    f"Each test score is counted up to {ASSESSMENT_CAP}, because a short test is limited evidence. Required skills weigh 1.0 and preferred 0.4.",
+                    f"Weighted average = {score:.1f}"], items,
+                   ["A short test is not proof of professional expertise."], used=used)
 
 
 FACTORS = {

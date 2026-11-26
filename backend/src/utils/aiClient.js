@@ -123,4 +123,22 @@ function learningRoadmap(match, skills, jobTitle) {
   );
 }
 
-module.exports = { extractPdf, analyzeText, extractProfile, matchSkills, scoreEvaluate, scoreRoles, compareResumes, learningGaps, learningRoadmap, AiServiceError };
+// Write a short skill test (the LLM writes it, so allow 90 seconds)
+function assessmentGenerate(skill, jobTitle) {
+  return call(
+    "/internal/assessment/generate",
+    { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ skill, job_title: jobTitle || "" }) },
+    90000
+  );
+}
+
+// Mark a submitted test: multiple choice by code, the written answer judged against a rubric
+function assessmentGrade(mcq, written, answers) {
+  return call(
+    "/internal/assessment/grade",
+    { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mcq, written, answers }) },
+    90000
+  );
+}
+
+module.exports = { extractPdf, analyzeText, extractProfile, matchSkills, scoreEvaluate, scoreRoles, compareResumes, learningGaps, learningRoadmap, assessmentGenerate, assessmentGrade, AiServiceError };

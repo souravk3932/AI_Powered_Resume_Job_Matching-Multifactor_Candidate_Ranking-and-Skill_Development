@@ -3,6 +3,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
+from app.api.assessment import router as assessment_router
 from app.api.compare import router as compare_router
 from app.api.extract import router as extract_router
 from app.api.learning import router as learning_router
@@ -27,6 +28,7 @@ app.include_router(match_router)
 app.include_router(score_router)
 app.include_router(compare_router)
 app.include_router(learning_router)
+app.include_router(assessment_router)
 
 
 # Health check: "are you alive?"
