@@ -1,3 +1,5 @@
+import GapsPanel from "./GapsPanel";
+
 // Shows ONE analysis: how a resume's skills line up with a job description's requirements.
 
 const GROUPS = [
@@ -108,6 +110,8 @@ export default function MatchResult({ analysis, roles = [], onRescore, rescoring
         );
       })}
       {skills.length === 0 && <p className="text-slate">The job description had no verified skill requirements to compare.</p>}
+
+      <GapsPanel key={analysis.id} analysisId={analysis.id} />
 
       <p className="text-xs text-slate">
         Engine {analysis.engineVersion}{analysis.embeddingModel ? ` · meaning model ${analysis.embeddingModel}` : ""}.

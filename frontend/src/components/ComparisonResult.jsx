@@ -1,3 +1,5 @@
+import { Link } from "react-router-dom";
+
 // Shows ONE multi-resume comparison: recommendation, explanation, ranking, factor-by-factor bars,
 // strengths and weaknesses, and a "Use this resume" button for each resume.
 
@@ -82,7 +84,9 @@ export default function ComparisonResult({ comparison: c, onSelect, selecting, s
         {selectError && <p className="mt-2 text-sm text-red-700">{selectError}</p>}
         {selected && (
           <p className="mt-2 rounded-lg bg-paper p-3 text-sm">
-            You chose <b>{selected.resumeName}</b> for this job. Skill gaps, a learning roadmap and assessments for the chosen resume come in the next phases.
+            You chose <b>{selected.resumeName}</b> for this job.{" "}
+            <Link className="font-semibold underline" to={`/analyses?open=${selected.analysisId}`}>See its skill gaps and optional learning roadmap</Link>.
+            Assessments come in a later phase.
           </p>
         )}
       </section>

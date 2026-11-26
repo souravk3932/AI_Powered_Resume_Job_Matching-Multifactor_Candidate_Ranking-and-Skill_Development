@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import AppHeader from "../components/AppHeader";
 import { ErrorNote } from "../components/Field";
 import MatchResult from "../components/MatchResult";
@@ -21,6 +22,7 @@ export default function Analyses() {
   const [progress, setProgress] = useState("");   // what the Compare button is doing right now
   const [rescoring, setRescoring] = useState(false);
   const [rescoreError, setRescoreError] = useState("");
+  const [params] = useSearchParams();
   const [mode, setMode] = useState("single");     // "single" or "multi"
 
   const load = useCallback(async () => {
@@ -35,6 +37,10 @@ export default function Analyses() {
   }, []);
 
   useEffect(() => { load(); }, [load]);
+  useEffect(() => {   // "/analyses?open=<id>" opens that comparison (used by "See skill gaps" after choosing a resume)
+    const id = params.get("open");
+    if (id) api(`/analyses/${id}`).then((d) => setCurrent(d.analysis)).catch((err) => setError(err.message));
+  }, [params]);
   useEffect(() => { api("/analyses/roles").then((d) => setRoles(d.roles)).catch(() => {}); }, []);
 
   // Score the same comparison again with another role's weights (adds a snapshot, keeps the old ones)

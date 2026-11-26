@@ -105,4 +105,22 @@ function compareResumes(entries, explain = true) {
   );
 }
 
-module.exports = { extractPdf, analyzeText, extractProfile, matchSkills, scoreEvaluate, scoreRoles, compareResumes, AiServiceError };
+// Skill gaps of one comparison (rules only, quick)
+function learningGaps(match) {
+  return call(
+    "/internal/learning/gaps",
+    { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ match }) },
+    30000
+  );
+}
+
+// An optional learning roadmap for the chosen gap skills. The LLM writes it, so allow 90 seconds.
+function learningRoadmap(match, skills, jobTitle) {
+  return call(
+    "/internal/learning/roadmap",
+    { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ match, skills, job_title: jobTitle }) },
+    90000
+  );
+}
+
+module.exports = { extractPdf, analyzeText, extractProfile, matchSkills, scoreEvaluate, scoreRoles, compareResumes, learningGaps, learningRoadmap, AiServiceError };

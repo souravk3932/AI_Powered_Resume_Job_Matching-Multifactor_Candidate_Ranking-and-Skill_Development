@@ -19,6 +19,7 @@ app.use("/api/resumes", require("./routes/resumes"));
 app.use("/api/jds", require("./routes/jds"));
 app.use("/api/analyses", require("./routes/analyses"));
 app.use("/api/comparisons", require("./routes/comparisons"));
+app.use("/api/learning", require("./routes/learning"));
 
 // Health check: a simple "are you alive?" route
 app.get("/api/health", (req, res) => {

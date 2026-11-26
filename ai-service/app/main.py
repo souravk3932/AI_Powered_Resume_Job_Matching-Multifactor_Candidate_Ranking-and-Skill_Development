@@ -5,6 +5,7 @@ from fastapi import FastAPI
 
 from app.api.compare import router as compare_router
 from app.api.extract import router as extract_router
+from app.api.learning import router as learning_router
 from app.api.llm import router as llm_router
 from app.api.match import router as match_router
 from app.api.score import router as score_router
@@ -25,6 +26,7 @@ app.include_router(llm_router)
 app.include_router(match_router)
 app.include_router(score_router)
 app.include_router(compare_router)
+app.include_router(learning_router)
 
 
 # Health check: "are you alive?"
