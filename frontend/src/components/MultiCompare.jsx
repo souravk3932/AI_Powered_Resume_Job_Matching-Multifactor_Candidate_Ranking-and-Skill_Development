@@ -86,7 +86,7 @@ export default function MultiCompare({ resumes, jds, onChanged }) {
   const notEnough = resumes.length < MIN || jds.length === 0;
 
   return (
-    <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_1.6fr]">
+    <div className="mt-6 grid items-start gap-6 lg:grid-cols-[22rem_minmax(0,1fr)]">
       <div className="space-y-6">
         <form onSubmit={run} className="space-y-4 rounded-2xl border border-line bg-white p-6">
           <h2 className="font-display text-xl font-bold">Compare several resumes</h2>
@@ -140,7 +140,7 @@ export default function MultiCompare({ resumes, jds, onChanged }) {
         </section>
       </div>
 
-      <section className="rounded-2xl border border-line bg-white p-6">
+      <section className="min-w-0 rounded-2xl border border-line bg-white p-5 sm:p-6">
         {current ? (
           <ComparisonResult key={current.id} comparison={current} onSelect={select} selecting={selecting} selectError={selectError} />
         ) : (

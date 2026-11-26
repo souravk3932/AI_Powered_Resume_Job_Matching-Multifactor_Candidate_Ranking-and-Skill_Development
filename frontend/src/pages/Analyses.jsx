@@ -98,8 +98,8 @@ export default function Analyses() {
 
   return (
     <div className="min-h-screen">
-      <AppHeader />
-      <main className="mx-auto max-w-5xl px-6 py-10">
+      <AppHeader wide />
+      <main className="mx-auto max-w-[1700px] px-4 py-8 sm:px-8">
         <h1 className="font-display text-3xl font-bold sm:text-4xl">Compare with a job</h1>
         <p className="mt-1 max-w-xl text-slate">
           Pick one resume, or several, and one job description. Every comparison is saved, so you can look back later.
@@ -112,7 +112,7 @@ export default function Analyses() {
         </div>
 
         {mode === "multi" ? <MultiCompare resumes={resumes} jds={jds} onChanged={load} /> : (
-        <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_1.6fr]">
+        <div className="mt-6 grid items-start gap-6 lg:grid-cols-[22rem_minmax(0,1fr)]">
           <div className="space-y-6">
             <form onSubmit={compare} className="space-y-4 rounded-2xl border border-line bg-white p-6">
               <h2 className="font-display text-xl font-bold">New comparison</h2>
@@ -165,7 +165,7 @@ export default function Analyses() {
             </section>
           </div>
 
-          <section className="rounded-2xl border border-line bg-white p-6">
+          <section className="min-w-0 rounded-2xl border border-line bg-white p-5 sm:p-6">
             {current ? <MatchResult key={current.id} analysis={current} roles={roles} onRescore={rescore} rescoring={rescoring} rescoreError={rescoreError} /> : (
               <div>
                 <p className="font-display text-lg font-bold">No comparison selected</p>

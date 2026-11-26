@@ -35,7 +35,7 @@ export default function ComparisonResult({ comparison: c, onSelect, selecting, s
             No single winner <span className="ml-2 rounded-full bg-marigold/30 px-2 py-0.5 align-middle text-xs font-semibold">Tie</span>
           </h2>
         )}
-        <p className="mt-2 text-sm">{c.explanation?.text}</p>
+        <p className="mt-2 max-w-4xl text-sm">{c.explanation?.text}</p>
         <p className="mt-1 text-xs text-slate">
           {c.explanation?.source === "llm" ? "Wording written by the AI and checked against the numbers." : "Wording built directly from the numbers."}
           {" "}The AI never changes a rank or a score.
@@ -48,7 +48,7 @@ export default function ComparisonResult({ comparison: c, onSelect, selecting, s
 
       <section>
         <h3 className="font-display text-lg font-bold">Ranking</h3>
-        <ul className="mt-2 space-y-2">
+        <ul className="mt-2 grid gap-3 md:grid-cols-2 2xl:grid-cols-3">
           {ranking.map((r) => (
             <li key={String(r.analysisId)} className="rounded-lg border border-line p-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -95,7 +95,7 @@ export default function ComparisonResult({ comparison: c, onSelect, selecting, s
         <section>
           <h3 className="font-display text-lg font-bold">Factor by factor</h3>
           <p className="text-xs text-slate">Each bar is the factor score (0 to 100). Same weights for every resume.</p>
-          <ul className="mt-2 space-y-3">
+          <ul className="mt-2 grid gap-3 md:grid-cols-2 2xl:grid-cols-3">
             {report.factors.map((row) => (
               <li key={row.id} className="rounded-lg border border-line p-3">
                 <p className="text-sm font-semibold">{row.name} <span className="font-normal text-slate">(weight {row.weight}%)</span></p>

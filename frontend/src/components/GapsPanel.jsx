@@ -80,7 +80,7 @@ export default function GapsPanel({ analysisId }) {
           <p className="text-sm">
             {gaps.summary.total} gaps &middot; about {gaps.summary.estimated_weeks_total} weeks of regular study in total (rough estimate), in the order below.
           </p>
-          <ul className="space-y-2">
+          <ul className="grid gap-2">
             {gaps.gaps.map((g) => (
               <li key={g.skill} className="rounded-lg border border-line p-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">

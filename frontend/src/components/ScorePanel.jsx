@@ -98,7 +98,7 @@ export default function ScorePanel({ analysis, roles, onRescore, busy, error }) 
       </div>
       {error && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
 
-      <ul className="space-y-2">{result.factors.map((f) => <FactorRow key={f.id} f={f} />)}</ul>
+      <ul className="grid gap-2 md:grid-cols-2 xl:grid-cols-1">{result.factors.map((f) => <FactorRow key={f.id} f={f} />)}</ul>
 
       <details className="rounded-lg bg-white p-3 text-sm">
         <summary className="cursor-pointer font-medium">The sum, step by step</summary>

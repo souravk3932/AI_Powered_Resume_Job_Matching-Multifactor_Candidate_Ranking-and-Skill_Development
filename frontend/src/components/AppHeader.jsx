@@ -5,11 +5,11 @@ import { useAuth } from "../context/AuthContext";
 const linkClass = ({ isActive }) =>
   `rounded-lg px-3 py-1.5 text-sm font-medium ${isActive ? "bg-ink text-white" : "text-slate hover:bg-paper"}`;
 
-export default function AppHeader() {
+export default function AppHeader({ wide = false }) {
   const { student, logout } = useAuth();
   return (
     <header className="border-b border-line bg-white">
-      <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-6 py-4">
+      <div className={`mx-auto flex items-center justify-between gap-4 py-4 ${wide ? "max-w-[1700px] px-4 sm:px-8" : "max-w-5xl px-6"}`}>
         <div className="flex items-center gap-6">
           <div className="flex items-center gap-2">
             <span className="grid h-8 w-8 place-items-center rounded-lg bg-marigold font-display font-bold text-ink">R</span>
